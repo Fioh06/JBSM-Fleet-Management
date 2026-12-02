@@ -1,0 +1,14 @@
+      <section class="view" id="admin-armada">
+        <div class="page-head"><div><div class="eyebrow">MANAJEMEN ASET</div><h1>Data Armada</h1><p id="admin-armada-subtitle">0 unit truck terdaftar</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-import-template="fleet">Unduh Template Excel</button><button class="btn" type="button" data-import-open="fleet">Import Data</button><button class="btn primary" data-open-modal="modal-tambah-armada">+ TAMBAH ARMADA</button></div></div>
+        <div class="toolbar">
+          <input class="search" placeholder="Cari nomor polisi atau ID truck…">
+          <select class="filter"><option>Semua kondisi</option><option>Normal</option><option>Perlu Diperiksa</option><option>Maintenance</option><option>Mendesak</option></select>
+          <select class="filter"><option>Semua status</option><option>Aktif</option><option>Nonaktif</option></select>
+        </div>
+        <div class="panel"><div class="table-wrap"><table>
+          <thead><tr><th>No. Unit</th><th>Nomor Polisi</th><th>Tipe</th><th>Kapasitas</th><th>Tahun</th><th>KM Terakhir</th><th>Kondisi</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="armada-table-body"></tbody>
+        </table></div></div>
+      </section>
+
+      <!-- ============ DETAIL ARMADA (full page) ============ -->

@@ -1,0 +1,7 @@
+Django==5.2.18
+psycopg[binary]==3.3.6
+bcrypt==4.3.0
+gunicorn==23.0.0; sys_platform != "win32"
+
+# Opsional untuk monitoring error (aktif jika SENTRY_DSN diisi):
+# sentry-sdk[django]>=2.0,<3.0

@@ -1,0 +1,26 @@
+      <section class="view" id="admin-pengaturan">
+        <div class="page-head"><div><div class="eyebrow">KONFIGURASI SISTEM</div><h1>Pengaturan</h1></div></div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3>Kontak Darurat Sopir</h3><button class="btn sm primary" id="btn-add-contact">+ Tambah Kontak</button></div>
+            <div class="panel-body pad" id="contact-mgmt-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Metode Perkiraan Biaya</h3></div>
+            <div class="panel-body pad">
+              <div class="field"><label>Metode</label><input type="text" value="Statistik sederhana (rata-rata dan penghalusan eksponensial), bukan machine learning" disabled></div>
+              <div class="field"><label>Data yang dipakai</label><input type="text" value="Riwayat biaya pemeliharaan per bulan (bulan berjalan tidak dipakai)" disabled></div>
+              <div class="field"><label>Syarat data</label><input type="text" value="Minimal 3 bulan per unit; 6 bulan agar akurasinya bisa diuji" disabled></div>
+              <div class="hint">KM odometer dan usia kendaraan tidak dipakai karena tidak semua unit memiliki data tersebut secara konsisten. Metode dipilih otomatis dari pengujian terhadap data historis; lihat halaman Perkiraan Biaya.</div>
+            </div>
+          </div>
+
+          <div class="panel" style="grid-column:1/-1;">
+            <div class="panel-head"><div><h3>Manajemen Akun Pengguna</h3><div class="hint">Tidak ada registrasi publik. Akun dibuat dan dikelola Admin. Untuk akun Sopir, buat Data Sopir terlebih dahulu lalu hubungkan akun ke ID Sopir tersebut.</div></div><button class="btn sm primary" id="btn-add-account">+ Tambah Akun</button></div>
+            <div class="panel-body pad"><div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;"><label for="account-status-filter" style="font-size:12px;font-weight:700;">Tampilkan</label><select id="account-status-filter" style="max-width:180px;"><option value="all">Semua Akun</option><option value="active" selected>Aktif</option><option value="inactive">Nonaktif</option></select><div class="hint">Akun nonaktif tidak dapat login. Hapus permanen hanya tersedia setelah akun dinonaktifkan.</div></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Username</th><th>Role</th><th>Data Sopir</th><th>Kendaraan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="account-table-body"></tbody></table></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SOPIR: DASHBOARD ============ -->

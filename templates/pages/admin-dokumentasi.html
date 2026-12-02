@@ -1,0 +1,19 @@
+      <section class="view" id="admin-dokumentasi">
+        <div class="page-head"><div><div class="eyebrow">ARSIP BUKTI</div><h1>Dokumentasi</h1><p>Foto, video, dan dokumen bukti terhubung ke keluhan atau maintenance. Foto/video sebelum/sesudah bersifat opsional.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="doc-import-file" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.mp4,.webm,.mov,.doc,.docx,.xls,.xlsx,.csv,.txt" hidden><button class="btn" type="button" id="btn-import-dokumentasi">Import Dokumen</button><button class="btn primary" id="btn-export-dokumentasi">Export Dokumentasi ZIP</button></div></div>
+        <div class="panel" style="margin-bottom:16px;">
+          <div class="panel-body pad">
+            <div class="form-grid">
+              <div class="field"><label>Cari Unit / Nomor / Nama File</label><input id="doc-search" placeholder="mis. JBSM 001, KT 0101 AB, MNT-001..."></div>
+              <div class="field"><label>Unit Armada (Semua Unit / Per Unit)</label><select id="doc-truck"><option value="">Semua unit</option></select><small class="hint">Pilih nomor unit untuk menampilkan dokumentasi khusus armada tersebut.</small></div>
+              <div class="field"><label>Sumber</label><select id="doc-entity"><option value="">Semua sumber</option><option value="maintenance">Maintenance</option><option value="complaint">Keluhan</option><option value="fleet_archive">Arsip Armada</option></select></div>
+              <div class="field"><label>Jenis Dokumentasi</label><select id="doc-type"><option value="">Semua jenis</option><option value="before">Foto Sebelum</option><option value="after">Foto Sesudah</option><option value="purchase_receipt">Bukti Pembelian</option><option value="sparepart">Foto Sparepart</option><option value="damage">Foto Kerusakan</option><option value="other">Lainnya</option></select></div>
+              <div class="field"><label>Dari Tanggal</label><input type="date" id="doc-start"></div>
+              <div class="field"><label>Sampai Tanggal</label><input type="date" id="doc-end"></div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px;"><button class="btn primary" id="btn-filter-dokumentasi">Terapkan Filter</button><button class="btn" id="btn-reset-dokumentasi">Reset</button><span id="doc-count" class="hint" style="align-self:center;margin-left:auto;">0 dokumentasi</span></div>
+          </div>
+        </div>
+        <div id="documentation-grid" class="doc-grid"></div>
+      </section>
+
+      <!-- ============ ADMIN/PIMPINAN: PERKIRAAN BIAYA ============ -->

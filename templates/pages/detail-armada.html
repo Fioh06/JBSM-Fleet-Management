@@ -1,0 +1,57 @@
+      <section class="view" id="detail-armada">
+        <div class="back-link" data-nav="admin-armada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>Kembali ke Data Armada</div>
+        <div class="page-head">
+          <div><div class="eyebrow">DETAIL ARMADA</div><h1 id="da-plate">KT 0101 AA</h1><p id="da-type-sub">—</p></div>
+          <div style="display:flex;align-items:center;gap:7px;align-self:flex-start;"><span class="chip periksa" id="da-status-chip">—</span><button type="button" class="btn sm" id="btn-edit-armada">Edit</button><button type="button" class="btn sm danger" id="btn-delete-armada">Hapus</button></div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="panel" style="margin-bottom:16px;">
+              <div class="panel-head"><h3>Informasi Truck</h3></div>
+              <div class="panel-body pad">
+                <div class="so-fact"><span>ID Truck</span><span id="da-id">—</span></div>
+                <div class="so-fact"><span>No. Unit</span><span id="da-unit">—</span></div>
+                <div class="so-fact"><span>Nomor Polisi</span><span id="da-plate2">—</span></div>
+                <div class="so-fact"><span>Tipe</span><span id="da-type">—</span></div>
+                <div class="so-fact"><span>Kapasitas Tangki</span><span id="da-kap">—</span></div>
+                <div class="so-fact"><span>Tahun</span><span id="da-year">—</span></div>
+                <div class="so-fact"><span>KM Terakhir</span><span id="da-km">—</span></div>
+                <div class="so-fact"><span>Odometer</span><span id="da-src">—</span></div>
+                <div class="so-fact"><span>Kondisi</span><span id="da-cond">—</span></div>
+                <div class="so-fact"><span>Status Operasional</span><span id="da-opstatus">—</span></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>Keluhan Aktif</h3></div>
+              <div class="panel-body row-list" id="da-complaints-list"></div>
+            </div>
+            <div class="panel" style="margin-top:16px;">
+              <div class="panel-head"><h3>Riwayat Sopir yang Bertugas</h3></div>
+              <div class="panel-body row-list" id="da-driver-history"></div>
+            </div>
+            <div class="panel" style="margin-top:16px;">
+              <div class="panel-head"><h3>Riwayat Maintenance Armada</h3><span class="chip normal" id="da-maintenance-count">0 kali</span></div>
+              <div class="panel-body pad"><div class="so-fact"><span>Total maintenance tercatat</span><b id="da-maintenance-total">0 kali</b></div><div id="da-maintenance-history" class="row-list" style="margin-top:10px;"></div></div>
+            </div>
+            <div class="panel" style="margin-top:16px;" id="da-p2h-panel">
+              <div class="panel-head"><h3>Riwayat P2H (Pemeriksaan Harian)</h3><span class="chip normal" id="da-p2h-count">0 kali</span></div>
+              <div class="panel-body pad"><div class="hint" id="da-p2h-last">—</div><div id="da-p2h-list" style="margin-top:10px;"></div></div>
+            </div>
+          </div>
+          <div>
+            <div class="panel" style="margin-bottom:16px;">
+              <div class="panel-head"><h3>Perkiraan Biaya Pemeliharaan</h3></div>
+              <div class="panel-body pad">
+                <div id="da-fc-main" style="font-size:20px;font-weight:700;margin-bottom:6px;">—</div>
+                <div class="hint" id="da-fc-note">—</div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>Vehicle Diary — Riwayat Aktivitas</h3></div>
+              <div class="panel-body pad" style="padding-top:16px;"><div class="timeline" id="da-diary"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ADMIN: DATA SOPIR ============ -->

@@ -1,0 +1,71 @@
+      <section class="view" id="sopir-truck">
+        <div id="sopir-maint-todo"></div>
+        <div class="page-head"><div><div class="eyebrow">KENDARAAN TUGAS</div><h1>Truk Saya — <span id="sopir-truck-heading">—</span></h1><p>Informasi kendaraan dan pemeriksaan lapangan.</p></div></div>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3>Informasi Truck</h3></div>
+            <div class="panel-body pad">
+              <div class="so-fact"><span>ID Truck</span><span id="sopir-truck-id">—</span></div>
+              <div class="so-fact"><span>Nomor Polisi</span><span id="sopir-truck-plate">—</span></div>
+              <div class="so-fact"><span>Tipe</span><span id="sopir-truck-detail-type">—</span></div>
+              <div class="so-fact"><span>KM Terakhir</span><span id="sopir-truck-km">—</span></div>
+              <div class="so-fact"><span>Odometer</span><span id="sopir-truck-km-source">—</span></div>
+              <div class="so-fact"><span>Kondisi</span><span class="chip normal" id="sopir-truck-condition">—</span></div>
+              <div class="hint" style="margin-top:14px;">KM tidak wajib diisi. Jika odometer tidak berfungsi atau data tidak tersedia, pemeriksaan dan pelaporan keluhan tetap dapat dilakukan.</div>
+              <div class="field" style="margin-top:18px;">
+                <label>Update KM Odometer <span style="color:var(--text-faint);">(opsional)</span></label>
+                <div style="display:flex;gap:8px;"><input type="number" placeholder="Jika odometer berfungsi, mis. 88200" id="input-km-update"><button class="btn primary" id="btn-update-km">Simpan</button></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="panel">
+              <div class="panel-head"><h3>P2H — Pemeriksaan Harian Kendaraan</h3></div>
+              <div class="panel-body pad">
+                <p class="sub" style="margin:0 0 12px;">Isi <b>satu kali per shift sebelum mulai bertugas</b>. Setelah disimpan, P2H shift itu terkunci. Jika ada masalah di tengah perjalanan atau pengantaran, gunakan <b>Laporkan Keluhan</b>.</p>
+                <div id="p2h-status" class="hint">Memuat status P2H…</div>
+                <div id="p2h-locked-note" class="hint" style="display:none;"></div>
+                <div id="p2h-form-wrap">
+<form id="vehicle-checklist-form" class="p2h-form">
+                  <div class="grid-2 p2h-meta">
+                    <div class="field"><label>No Unit / Nomor Polisi</label><input name="unit_no" id="p2h-unit-no" placeholder="Otomatis dari kendaraan"></div>
+                    <div class="field"><label>Nama Sopir</label><input id="p2h-driver-name" placeholder="Otomatis dari akun" readonly></div>
+                    <div class="field"><label>Merek / Model</label><input name="model" placeholder="mis. Hino 500 FM"></div>
+                    <div class="field"><label>Tanggal</label><input type="date" id="p2h-date" readonly></div>
+                    <div class="field"><label>Tujuan / Rute Hari Ini</label><input name="project_name" placeholder="mis. Depo Balikpapan → SPBU Samarinda"></div>
+                    <div class="field"><label>Shift</label><select name="shift_name"><option value="siang">Siang</option><option value="malam">Malam</option></select></div>
+                    <div class="field"><label>Lokasi Pemeriksaan</label><input name="location_pit" placeholder="mis. Pool / depo"></div>
+                    <div class="field"><label>Pengawas / Admin yang Dihubungi</label><input name="foreman_name" placeholder="Nama pengawas (opsional)"></div>
+                    <div class="field"><label>KM Odometer <span style="color:var(--text-faint);">(opsional)</span></label><input id="checklist-km" name="km" type="number" min="0" placeholder="Kosongkan jika odometer tidak berfungsi"></div>
+                  </div>
+                  <div class="p2h-instruction">Dilarang mengoperasikan unit sebelum melakukan pengecekan. Kolom yang bertanda — tidak berlaku untuk item itu. Titik merah ● menandai item kritis keselamatan. APAR dan P3K dicek dari kondisi fisik dan tanggal kadaluarsa, bukan diuji fungsi.</div>
+                  <div style="margin:8px 0;"><button type="button" class="btn sm" id="p2h-all-good">Isi semua kolom kosong dengan nilai baik</button> <span class="hint" style="margin-left:6px;">lalu ubah hanya item yang bermasalah</span></div>
+                  <div class="p2h-table-wrap"><table class="p2h-table"><thead><tr><th>No</th><th>Item yang harus diperiksa</th><th>Kondisi</th><th>Kebocoran</th><th>Level</th><th id="p2h-th-func">Fungsi / Kadaluarsa</th></tr></thead><tbody id="p2h-rows"></tbody></table></div>
+                  <div class="p2h-docs"><div id="p2h-live" class="hint" style="margin-top:12px;">Belum ada item bermasalah.</div>
+                  <h4>Kelengkapan Surat Kendaraan</h4>
+<div class="p2h-doc-row"><span>SIM</span><select name="doc_sim"><option value="">Pilih status</option><option value="berlaku">Masih berlaku</option><option value="tidak_berlaku">Tidak berlaku</option><option value="na">Tidak ada / N/A</option></select></div>
+<div class="p2h-doc-row"><span>STNK</span><select name="doc_stnk"><option value="">Pilih status</option><option value="berlaku">Masih berlaku</option><option value="tidak_berlaku">Tidak berlaku</option><option value="na">Tidak ada / N/A</option></select></div>
+<div class="p2h-doc-row"><span>Pajak</span><select name="doc_pajak"><option value="">Pilih status</option><option value="berlaku">Masih berlaku</option><option value="tidak_berlaku">Tidak berlaku</option><option value="na">Tidak ada / N/A</option></select></div>
+<div class="p2h-doc-row"><span>KIR</span><select name="doc_kir"><option value="">Pilih status</option><option value="berlaku">Masih berlaku</option><option value="tidak_berlaku">Tidak berlaku</option><option value="na">Tidak ada / N/A</option></select></div>
+<div class="p2h-doc-row"><span>TERA</span><select name="doc_tera"><option value="">Pilih status</option><option value="berlaku">Masih berlaku</option><option value="tidak_berlaku">Tidak berlaku</option><option value="na">Tidak ada / N/A</option></select></div>
+</div>
+                  <div class="grid-2 p2h-bottom">
+                    <div class="field"><label>Temuan Kerusakan oleh Operator</label><textarea name="operator_findings" rows="3" placeholder="Uraikan temuan atau gejala"></textarea></div>
+                    <div class="field"><label>Unit Layak Dioperasikan? <span style="color:#c62828;font-weight:700;">(wajib)</span></label><select name="operation_allowed"><option value="">— Pilih —</option><option value="true">Ya, layak jalan</option><option value="false">Tidak layak jalan</option></select></div>
+                    <div class="field"><label>Catatan Tambahan</label><textarea name="notes" rows="3" placeholder="Catatan pemeriksaan (opsional)"></textarea></div>
+                  </div>
+                  <button class="btn primary block" id="btn-save-vehicle-checklist" type="button">Simpan P2H</button>
+                </form>
+                <div id="vehicle-checklist-latest" class="empty" style="margin-top:12px;">Memuat checklist terakhir…</div>
+                <button class="btn red block" data-nav="sopir-lapor" style="margin-top:14px;">Laporkan Jika Ada Keluhan</button>
+              </div>
+            </div>
+            <div class="panel" style="margin-top:16px;">
+              <div class="panel-head"><h3>Riwayat KM</h3></div>
+              <div class="panel-body row-list" id="sopir-km-history"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SOPIR: LAPORKAN KELUHAN ============ -->

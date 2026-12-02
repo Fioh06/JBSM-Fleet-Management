@@ -1,0 +1,52 @@
+      <section class="view" id="profile">
+        <div class="page-head"><div><div class="eyebrow">AKUN PENGGUNA</div><h1>Profil Saya</h1><p>Kelola informasi profil dan keamanan akun internal JBSM.</p></div></div>
+        <div class="grid-2">
+          <div class="panel"><div class="panel-head"><h3>Informasi Profil</h3></div><div class="panel-body pad">
+            <div class="form-grid"><div class="field"><label>Nama</label><input id="profile-name"></div><div class="field"><label>Username</label><input id="profile-username" disabled><div class="hint">Username adalah identitas login dan dikelola Admin.</div></div><div class="field"><label>Role</label><input id="profile-role" disabled><div class="hint">Role menentukan menu dan hak akses.</div></div><div class="field"><label>No. Telepon</label><input id="profile-phone"></div><div class="field"><label>ID Sopir</label><input id="profile-driver" disabled></div><div class="field"><label>Kendaraan Ditugaskan</label><input id="profile-vehicle" disabled></div><div class="field full"><div class="hint" id="profile-driver-status">—</div></div></div>
+            <button class="btn primary" id="save-profile">Simpan Profil</button>
+          </div></div>
+          <div class="panel"><div class="panel-head"><h3>Ganti Password</h3></div><div class="panel-body pad">
+            <div class="field"><label>Password Lama</label><div class="password-wrap"><input type="password" id="profile-old-password" autocomplete="current-password"><button type="button" class="password-eye" data-toggle-password="profile-old-password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></button></div></div>
+            <div class="field"><label>Password Baru</label><div class="password-wrap"><input type="password" id="profile-new-password" autocomplete="new-password"><button type="button" class="password-eye" data-toggle-password="profile-new-password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></button></div></div>
+            <div class="field"><label>Konfirmasi Password Baru</label><div class="password-wrap"><input type="password" id="profile-confirm-password" autocomplete="new-password"><button type="button" class="password-eye" data-toggle-password="profile-confirm-password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></svg></button></div></div>
+            <div class="hint">Minimal 10 karakter, harus ada huruf besar, huruf kecil, dan angka. Password baru harus berbeda dari password lama.</div>
+            <button class="btn primary" id="change-password">Simpan Password</button>
+          </div></div>
+        </div>
+      </section>
+
+      <!-- ============ ADMIN: DASHBOARD ============ -->
+      <section class="view active" id="admin-dashboard">
+        <div class="page-head">
+          <div><div class="eyebrow">DASHBOARD OPERASIONAL</div><h1>Overview Armada JBSM</h1></div>
+          <button class="btn primary" data-open-modal="modal-tambah-armada">+ KELOLA ARMADA</button>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi b-navy"><div class="kpi-top"><div class="kpi-label">TOTAL ARMADA</div><div class="kpi-icon i-navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="7" width="15" height="10" rx="1"/><path d="M16 10h4l3 3v4h-7z"/></svg></div></div><div class="kpi-value" id="admin-kpi-total">0</div></div>
+          <div class="kpi b-green"><div class="kpi-top"><div class="kpi-label">KONDISI NORMAL</div><div class="kpi-icon i-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l2 5 4-14 2 9h6"/></svg></div></div><div class="kpi-value" id="admin-kpi-normal">0</div></div>
+          <div class="kpi b-blue"><div class="kpi-top"><div class="kpi-label">DALAM MAINTENANCE</div><div class="kpi-icon i-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 7l3 3-8 8H6v-3z"/></svg></div></div><div class="kpi-value" id="admin-kpi-maintenance">0</div></div>
+          <div class="kpi b-amber"><div class="kpi-top"><div class="kpi-label">KELUHAN AKTIF</div><div class="kpi-icon i-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg></div></div><div class="kpi-value" id="admin-kpi-complaints">0</div></div>
+          <div class="kpi b-red"><div class="kpi-top"><div class="kpi-label">PERKIRAAN BIAYA BULAN DEPAN</div><div class="kpi-icon i-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div></div><div class="kpi-value" id="admin-kpi-forecast">—</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3>Keluhan Terbaru</h3><span class="btn ghost-link" data-nav="admin-keluhan">LIHAT SEMUA →</span></div>
+            <div class="panel-body row-list" id="latest-complaints-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Fleet Snapshot</h3><span class="btn ghost-link" data-nav="admin-armada">LIHAT SEMUA →</span></div>
+            <div class="panel-body row-list" id="fleet-condition-list"></div>
+          </div>
+        </div>
+
+        <div class="qa-row">
+          <div class="qa" data-open-modal="modal-tambah-armada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>Tambah Armada</span></div>
+          <div class="qa" data-nav="admin-keluhan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg><span>Review Keluhan</span></div>
+          <div class="qa" data-open-modal="modal-maintenance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 7l3 3-8 8H6v-3z"/></svg><span>Buat Maintenance</span></div>
+          <div class="qa" data-nav="admin-laporan" data-report-target="sparepart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 10h16M10 4v16"/></svg><span>Laporan Sparepart</span></div>
+        </div>
+      </section>
+
+      <!-- ============ ADMIN: DATA ARMADA ============ -->

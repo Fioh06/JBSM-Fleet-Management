@@ -1,0 +1,56 @@
+      <section class="view" id="sopir-dashboard">
+        <div class="welcome-line">Selamat datang,</div>
+        <h1 class="driver-name" id="sopir-name">—</h1>
+        <div id="sopir-p2h-banner" style="margin-top:12px;"></div>
+
+        <div class="grid-2">
+          <div>
+            <div class="truck-hero">
+              <div class="th-top"><div class="th-label">TRUK TUGAS</div><span class="chip normal" id="sopir-truck-condition">—</span></div>
+              <div class="plate-lg" id="sopir-plate">—</div>
+              <div class="th-type" id="sopir-truck-type">—</div>
+              <div class="th-stats">
+                <div class="th-stat"><div class="l">ODOMETER</div><div class="v" id="sopir-odometer">—</div></div>
+                <div class="th-stat"><div class="l">STATUS MAINTENANCE</div><div class="v" id="sopir-maint-status">—</div></div>
+              </div>
+            </div>
+
+            <div class="action-row">
+              <button class="action-btn red" data-nav="sopir-lapor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l2 2h3v16H4V5h3z"/><path d="M12 8v5M12 16h.01"/></svg><span>LAPORKAN KELUHAN</span></button>
+              <button class="action-btn blue" data-nav="sopir-truck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h16"/></svg><span>CEK KONDISI TRUK</span></button>
+            </div>
+
+            <div class="panel" style="margin-top:16px;">
+              
+
+            <div class="panel" style="margin-top:16px;">
+              <div class="panel-head"><h3>Keluhan Aktif</h3></div>
+              <div class="panel-body pad" id="sopir-active-complaint"></div>
+            </div>
+
+            <div class="panel" style="margin-top:16px;">
+              <div class="panel-body pad" style="display:flex;justify-content:space-between;align-items:center;">
+                <div><div style="font-size:10.5px;color:var(--text-faint);letter-spacing:.6px;font-weight:600;">RIWAYAT AKTIVITAS</div><div style="font-size:13px;font-weight:600;margin-top:3px;">Lihat riwayat keluhan, maintenance &amp; log KM</div></div>
+                <span class="btn ghost-link" data-nav="sopir-riwayat">→</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="panel">
+              <div class="panel-head"><h3>Pemeriksaan Singkat Hari Ini</h3></div>
+              <div class="panel-body pad">
+                <div class="empty">Belum ada data checklist pemeriksaan yang tersimpan di database.</div>
+                <button class="btn primary block" data-nav="sopir-truck" style="margin-top:14px;">Buka Pemeriksaan Kendaraan</button>
+              </div>
+            </div>
+
+            <div class="emg-card" style="margin-top:16px;">
+              <div class="emg-top"><div class="emg-icon">☎</div><div><div class="et-label">KONTAK DARURAT</div><div class="et-name">Kontak belum dikonfigurasi</div><div class="et-role">Tambahkan kontak darurat melalui Pengaturan.</div></div></div>
+              <div class="emg-note">Data kontak darurat akan ditampilkan dari konfigurasi sistem setelah tersedia.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SOPIR: TRUK SAYA ============ -->

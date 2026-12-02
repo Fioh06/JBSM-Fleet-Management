@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Django generated files
+staticfiles/
+media/
+uploads/
+
+# Local database dumps / backups
+*.sqlite3
+db.sqlite3
+*.dump
+*.bak
+*.backup
+
+# Private keys and certificates
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Logs
+*.log
+logs/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Internal working documents (keep local, not for repository)
+LAPORAN_QA_NEW_USER.md
+TUTORIAL_PUSH_GITHUB_AMAN.md
+UJI-REGRESI.md
+
+# Internal seed/demo scripts (contain demo credentials)
+tools/seed_data_artikel.py
+tools/seed_dummy_p2h.py

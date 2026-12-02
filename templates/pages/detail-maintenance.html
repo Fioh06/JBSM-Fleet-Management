@@ -1,0 +1,55 @@
+      <section class="view" id="detail-maintenance">
+        <div class="back-link" data-nav="admin-maintenance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>Kembali ke Maintenance</div>
+        <div class="page-head">
+          <div><div class="eyebrow">DETAIL MAINTENANCE</div><h1 id="dm-no">—</h1><p id="dm-truck-sub">—</p></div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span class="chip proses" id="dm-status-chip">—</span>
+            <button type="button" class="btn sm" id="btn-edit-maintenance">Edit</button><button type="button" class="btn sm" id="btn-edit-status">Status</button><button type="button" class="btn sm danger" id="btn-delete-maintenance">Hapus</button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="panel" style="margin-bottom:16px;">
+              <div class="panel-head"><h3>Informasi Maintenance</h3></div>
+              <div class="panel-body pad">
+                <div class="so-fact"><span>Truck</span><span id="dm-truck">—</span></div>
+                <div class="so-fact"><span>Tanggal</span><span id="dm-date">—</span></div>
+                <div class="so-fact"><span>Jenis</span><span id="dm-type">—</span></div>
+                <div class="so-fact"><span>Pelaksana</span><span id="dm-performer">—</span></div>
+                <div class="so-fact"><span>Biaya</span><span id="dm-cost">—</span></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>Kerusakan &amp; Tindakan</h3></div>
+              <div class="panel-body pad">
+                <div style="font-size:10.5px;color:var(--text-faint);font-weight:700;letter-spacing:.5px;margin-bottom:5px;">KERUSAKAN DITEMUKAN</div>
+                <div style="font-size:12.5px;margin-bottom:16px;" id="dm-kerusakan">—</div>
+                <div style="font-size:10.5px;color:var(--text-faint);font-weight:700;letter-spacing:.5px;margin-bottom:5px;">TINDAKAN DILAKUKAN</div>
+                <div style="font-size:12.5px;" id="dm-tindakan">—</div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="panel" style="margin-bottom:16px;">
+              <div class="panel-head"><h3>Sparepart Digunakan</h3></div>
+              <div class="table-wrap dm-sparepart-wrap"><table class="dm-sparepart-table">
+                <thead><tr><th>Sparepart</th><th>Dibeli</th><th>Terpakai</th><th>Sisa</th><th>Harga</th><th>Nilai Beli</th></tr></thead>
+                <tbody id="dm-sparepart-body"></tbody>
+              </table></div>
+              <div class="panel-body pad" style="border-top:1px solid var(--border);">
+                <div class="so-fact"><span>Dibeli di</span><span id="dm-supplier">—</span></div>
+                <div class="so-fact"><span>Nota Pembelian</span><span id="dm-nota">—</span></div>
+                <div class="so-fact"><span>Status Sisa Sparepart</span><span id="dm-sisa-summary">—</span></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>Hasil</h3></div>
+              <div class="panel-body pad"><div style="font-size:12.5px;" id="dm-hasil">—</div></div>
+            </div>
+            <div class="panel" style="margin-top:16px;"><div class="panel-head"><h3>Dokumentasi Foto</h3></div>
+              <div class="panel-body pad"><div id="dm-photos" style="font-size:12.5px;">—</div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ADMIN/PIMPINAN: DOKUMENTASI ============ -->

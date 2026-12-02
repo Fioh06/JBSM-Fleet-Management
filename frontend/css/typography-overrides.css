@@ -1,0 +1,42 @@
+/* JBSM readability refresh: Poppins, larger text, and higher contrast. */
+:root { --font-ui: 'Poppins', Arial, sans-serif; }
+html, body, body *, button, input, select, textarea, table, th, td {
+  font-family: 'Poppins', Arial, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body { font-size: 15px !important; line-height: 1.6 !important; }
+button, input, select, textarea { font-size: 14px; }
+.nav-item { font-size: 13.5px !important; }
+.field label, .lf-field label, label, thead th { font-size: 12px !important; line-height: 1.5; }
+.field .hint, .hint, .form-hint { font-size: 12px !important; line-height: 1.55; }
+tbody td, .table-wrap td { font-size: 13px; }
+.panel-head h3 { font-size: 16px; }
+.login-brand { gap: 15px; }
+.login-brand .logo-badge { width: 56px; height: 56px; }
+.login-brand .lb-word { color: #ffffff !important; font-size: 21px !important; font-weight: 700 !important; line-height: 1.25; text-shadow: 0 2px 8px rgba(0,0,0,.65); }
+.login-brand .lb-sub { color: #e6edf7 !important; font-size: 10.5px !important; font-weight: 500; letter-spacing: 1.15px !important; line-height: 1.55; text-shadow: 0 2px 7px rgba(0,0,0,.75); }
+.login-form h2 { font-size: 28px; }
+.login-form > p { font-size: 14px !important; line-height: 1.65; }
+.lf-field input { font-size: 15px !important; padding: 13px 14px; }
+.login-btn { font-size: 14px !important; }
+/* Some dashboard helper labels were authored at very small pixel sizes. Keep them legible. */
+.kpi-label, .stat-label, .card-label, .report-tile .n { font-size: 11px !important; }
+@media (max-width: 700px) {
+  body { font-size: 14px !important; }
+  .login-brand .logo-badge { width: 50px; height: 50px; }
+  .login-brand .lb-word { font-size: 19px !important; }
+  .login-brand .lb-sub { font-size: 9.5px !important; letter-spacing: .8px !important; }
+  .nav-item { font-size: 14px !important; }
+}
+
+
+/* Sidebar yang diciutkan (desktop): label menu harus tetap tersembunyi.
+   Aturan .nav-item di atas memakai !important sehingga sebelumnya menimpa font-size:0 milik mode ciut. */
+@media (min-width: 801px) {
+  .app.sidebar-collapsed .nav-item { font-size: 0 !important; gap: 0 !important; justify-content: center; padding-left: 0; padding-right: 0; overflow: hidden; white-space: nowrap; }
+  .app.sidebar-collapsed .nav-item svg { flex: 0 0 auto; }
+  .app.sidebar-collapsed .logout-btn { font-size: 0 !important; }
+  .app.sidebar-collapsed .sidebar-foot .who { display: none !important; }
+  .app.sidebar-collapsed .brand-copy { display: none; }
+}

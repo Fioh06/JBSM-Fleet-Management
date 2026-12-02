@@ -1,0 +1,60 @@
+      <section class="view" id="detail-keluhan">
+        <div class="back-link" data-nav="admin-keluhan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>Kembali ke Keluhan</div>
+        <div class="page-head">
+          <div><div class="eyebrow">DETAIL KELUHAN</div><h1 id="sk-no">—</h1><p id="sk-truck-sub">—</p></div>
+          <span class="chip wait" id="sk-status-chip">—</span>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="panel" style="margin-bottom:16px;">
+              <div class="panel-head"><h3>Informasi Keluhan</h3></div>
+              <div class="panel-body pad">
+                <div class="so-fact"><span>Truck</span><span id="sk-truck">—</span></div>
+                <div class="so-fact"><span>Kategori</span><span id="sk-cat">—</span></div>
+                <div class="so-fact"><span>Tingkat</span><span id="sk-sev">—</span></div>
+                <div class="so-fact"><span>Tanggal Lapor</span><span id="sk-date">—</span></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>Judul &amp; Deskripsi</h3></div>
+              <div class="panel-body pad">
+                <div style="font-size:13.5px;font-weight:600;margin-bottom:6px;" id="sk-title">—</div>
+                <div style="font-size:12.5px;color:var(--text-dim);font-family:'Inter',sans-serif;line-height:1.6;">Sopir melaporkan kendala ini melalui fitur Laporkan Keluhan, lengkap dengan foto kondisi kerusakan di lokasi.</div>
+              </div>
+            </div>
+            <div class="panel" style="margin-top:16px;">
+              <div class="panel-head"><h3>Foto Bukti dari Sopir</h3></div>
+              <div class="panel-body pad" id="sk-attachments"><div class="empty">Memuat dokumentasi…</div></div>
+            </div>
+          </div>
+          <div>
+            <div class="panel" style="margin-bottom:16px;">
+              <div class="panel-head"><h3>Ubah Status Penanganan</h3></div>
+              <div class="panel-body pad">
+                <div class="field"><label>Status Saat Ini</label>
+                  <select id="sk-status-select">
+                    <option value="wait">Menunggu Review</option>
+                    <option value="maint">Maintenance</option>
+                    <option value="done">Selesai</option>
+                  </select>
+                </div>
+                <button class="btn primary block" id="sk-save-status">Simpan Status</button>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h3>Tindak Lanjut</h3></div>
+              <div class="panel-body pad">
+                <button class="btn block" id="sk-buat-maintenance" data-open-modal="modal-maintenance">+ Lanjut ke Maintenance</button>
+                <div class="hint" style="margin-top:9px;">Maintenance dicatat setelah sparepart yang dibutuhkan sudah dibeli. Harga pada laporan menggunakan harga aktual sesuai nota pembelian.</div>
+              </div>
+            </div>
+            <div class="panel" id="sk-maint-panel" style="margin-top:16px;display:none;">
+              <div class="panel-head"><h3>Maintenance &amp; Sparepart Terpakai</h3></div>
+              <div class="panel-body pad" id="sk-maint-body"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ============ ADMIN: MAINTENANCE ============ -->

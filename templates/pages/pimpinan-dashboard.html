@@ -1,0 +1,68 @@
+      <section class="view" id="pimpinan-dashboard">
+        <div class="page-head pimpinan-page-head">
+          <div>
+            <div class="eyebrow">EXECUTIVE COMMAND CENTER</div>
+            <h1>Dashboard Pimpinan</h1>
+            <div class="pimpinan-subtitle">Ringkasan kondisi armada, maintenance, sparepart, dan risiko kendaraan.</div>
+          </div>
+          <div class="pimpinan-period-wrap">
+            <label>PERIODE</label>
+            <select id="pimpinan-period">
+              <option value="6">6 Bulan Terakhir</option>
+              <option value="3">3 Bulan Terakhir</option>
+              <option value="1">Bulan Ini</option>
+              <option value="all">Semua Data</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="kpi-row pimpinan-kpis" style="grid-template-columns:repeat(4,1fr);">
+          <div class="kpi b-green"><div class="kpi-top"><div class="kpi-label">FLEET AVAILABILITY</div><div class="kpi-icon i-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l2 5 4-14 2 9h6"/></svg></div></div><div class="kpi-value" id="p-kpi-availability">75<small>%</small></div><div class="pimpinan-kpi-note">Kondisi armada saat ini</div></div>
+          <div class="kpi b-blue"><div class="kpi-top"><div class="kpi-label">TOTAL MAINTENANCE</div><div class="kpi-icon i-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 7l3 3-8 8H6v-3z"/><path d="M13 8l3 3"/></svg></div></div><div class="kpi-value" id="p-kpi-maintenance">—</div><div class="pimpinan-kpi-note">Riwayat maintenance</div></div>
+          <div class="kpi b-navy"><div class="kpi-top"><div class="kpi-label">BIAYA MAINTENANCE</div><div class="kpi-icon i-navy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 000 7H14a3.5 3.5 0 010 7H6"/></svg></div></div><div class="kpi-value" id="p-kpi-cost">—</div><div class="pimpinan-kpi-note">Total biaya maintenance</div></div>
+          <div class="kpi b-red"><div class="kpi-top"><div class="kpi-label">PERKIRAAN BIAYA BULAN DEPAN</div><div class="kpi-icon i-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div></div><div class="kpi-value" id="p-kpi-forecast">—</div><div class="pimpinan-kpi-note">Truck perlu perhatian</div></div>
+        </div>
+
+        <div class="pimpinan-visual-grid">
+          <div class="panel">
+            <div class="panel-head"><div><h3>Sparepart Paling Sering Diganti</h3><div class="pimpinan-chart-sub">Berdasarkan jumlah sparepart yang terpakai</div></div><span class="pimpinan-badge">TOP 5</span></div>
+            <div class="panel-body pad"><div class="pimpinan-chart"><canvas id="chart-sparepart"></canvas></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h3>Truck Paling Sering Diperbaiki</h3><div class="pimpinan-chart-sub">Berdasarkan frekuensi riwayat maintenance</div></div><span class="pimpinan-badge">TOP 5</span></div>
+            <div class="panel-body pad"><div class="pimpinan-chart"><canvas id="chart-truck-maintenance"></canvas></div></div>
+          </div>
+        </div>
+
+        <div class="pimpinan-visual-grid">
+          <div class="panel">
+            <div class="panel-head"><div><h3>Tren Maintenance</h3><div class="pimpinan-chart-sub">Jumlah maintenance per bulan</div></div></div>
+            <div class="panel-body pad"><div class="pimpinan-chart"><canvas id="chart-tren-maintenance"></canvas></div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><div><h3>Biaya Maintenance per Truck</h3><div class="pimpinan-chart-sub">Truck dengan biaya maintenance tertinggi</div></div><span class="pimpinan-badge">TOP 5</span></div>
+            <div class="panel-body pad"><div class="pimpinan-chart"><canvas id="chart-biaya-truck"></canvas></div></div>
+          </div>
+        </div>
+
+        <div class="pimpinan-bottom-grid">
+          <div class="panel">
+            <div class="panel-head"><div><h3>Truck dengan Maintenance Berulang</h3><div class="pimpinan-chart-sub">Kendaraan yang paling sering masuk maintenance</div></div></div>
+            <div class="panel-body row-list" id="pimpinan-repeat-list"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Ringkasan Eksekutif</h3></div>
+            <div class="pimpinan-summary">
+              <div class="pimpinan-summary-item"><div class="pimpinan-summary-icon blue">🚚</div><div><div class="pimpinan-summary-label">TRUCK TERBANYAK MAINTENANCE</div><div class="pimpinan-summary-value" id="summary-top-truck">—</div><div class="pimpinan-summary-note" id="summary-top-truck-note">Belum ada data</div></div></div>
+              <div class="pimpinan-summary-item"><div class="pimpinan-summary-icon green">⚙</div><div><div class="pimpinan-summary-label">SPAREPART TERBANYAK DIGANTI</div><div class="pimpinan-summary-value" id="summary-top-sparepart">—</div><div class="pimpinan-summary-note" id="summary-top-sparepart-note">Belum ada data</div></div></div>
+              <div class="pimpinan-summary-item"><div class="pimpinan-summary-icon red">!</div><div><div class="pimpinan-summary-label">STATUS PERHATIAN</div><div class="pimpinan-summary-value" id="summary-attention">— Truck</div><div class="pimpinan-summary-note">Perlu dipantau lebih lanjut</div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel pimpinan-attention-panel">
+          <div class="panel-head"><h3>Truck Perlu Perhatian</h3></div>
+          <div class="panel-body row-list" id="pimpinan-attention-list"></div>
+        </div>
+      </section>
+

@@ -1,0 +1,37 @@
+      <section class="view" id="sopir-lapor">
+        <div class="page-head"><div><div class="eyebrow">PELAPORAN</div><h1>Laporkan Keluhan</h1><p id="sopir-lapor-truck">Truck otomatis mengikuti penugasan Anda</p></div></div>
+        <div class="panel" style="max-width:640px;">
+          <div class="panel-body pad">
+            <div class="stepper-row" style="margin-bottom:20px;">
+              <div class="stepnum-wrap"><div class="stepnum active" data-wstep="1">1</div><div class="slabel">DETAIL</div></div>
+              <div class="stepnum-wrap"><div class="stepnum" data-wstep="2">2</div><div class="slabel">FOTO</div></div>
+              <div class="stepnum-wrap"><div class="stepnum" data-wstep="3">3</div><div class="slabel">REVIEW</div></div>
+            </div>
+
+            <div class="wizard-pane active" data-pane="1">
+              <div class="field"><label>KM Saat Ini <span style="color:var(--text-faint);">(opsional)</span></label><input id="wiz-km" type="number" min="0" placeholder="Isi jika odometer berfungsi"></div>
+              <div class="field"><label>Judul Keluhan</label><input id="wiz-title" type="text" placeholder="mis. Rem terasa kurang pakem"></div>
+              <div class="field"><label>Deskripsi</label><textarea id="wiz-desc" placeholder="Jelaskan gejala atau kerusakan yang dirasakan..."></textarea></div>
+              <div class="field"><label>Tingkat Kondisi</label><div class="severity-row"><div class="sev-pill" data-lv="ringan">Ringan</div><div class="sev-pill sel" data-lv="sedang">Sedang</div><div class="sev-pill" data-lv="berat">Berat</div></div></div>
+              <div class="field"><label>Lokasi (opsional)</label><input id="wiz-location" type="text" placeholder="mis. Jl. Soekarno-Hatta, Balikpapan"></div>
+              <div class="hint">Kategori kerusakan tidak perlu dipilih manual. Sistem akan menentukan kategori dari judul dan deskripsi berdasarkan kategori yang tersimpan di database.</div>
+            </div>
+            <div class="wizard-pane" data-pane="2">
+              <div class="field"><label>Upload Foto Kerusakan <span style="color:var(--text-faint);">(opsional)</span></label><input id="wiz-photo" class="file-input" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple><label class="upload-box" for="wiz-photo">📷 Tambah Foto / Video<br><span style="font-size:10.5px;">Maks. 5 file · foto/video · 50 MB/file</span><div class="file-name" id="wiz-photo-name">Belum ada file</div></label><div class="file-preview-grid" id="wiz-photo-preview"></div></div>
+              <div class="hint">Foto yang dikirim akan tersimpan sebagai dokumentasi keluhan dan tampil di Detail Keluhan Admin.</div>
+            </div>
+            <div class="wizard-pane" data-pane="3">
+              <div class="review-block" style="background:#F8F9FB;border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:10px;"><div style="font-size:10.5px;color:var(--text-faint);">TRUCK</div><div id="wiz-review-truck" style="font-size:13px;font-weight:600;margin-top:2px;">—</div></div>
+              <div class="review-block" style="background:#F8F9FB;border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:10px;"><div style="font-size:10.5px;color:var(--text-faint);">KATEGORI OTOMATIS · TINGKAT</div><div id="wiz-review-category" style="font-size:13px;font-weight:600;margin-top:2px;">Akan ditentukan sistem · Sedang</div></div>
+              <div class="review-block" style="background:#F8F9FB;border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:10px;"><div style="font-size:10.5px;color:var(--text-faint);">JUDUL</div><div id="wiz-review-title" style="font-size:13px;font-weight:600;margin-top:2px;">—</div></div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;margin-top:20px;">
+              <button class="btn" id="wiz-back" style="visibility:hidden;">Kembali</button>
+              <button class="btn red" id="wiz-next">Lanjut</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SOPIR: LAPOR KELUHAN ============ -->
