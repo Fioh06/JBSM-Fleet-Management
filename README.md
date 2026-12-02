@@ -1,566 +1,423 @@
-# README Keamanan & Deployment — JBSM Fleet
+# JBSM Fleet Management
 
-Dokumen ini menjelaskan:
-1. Perbaikan keamanan yang sudah diterapkan.
-2. Hal yang **wajib Anda ubah manual** (secret, password database, domain, HTTPS).
-3. Cara memindahkan proyek dari lokal ke GitHub lalu ke VPS.
-4. Penjelasan `.env`, `settings.py`, database lokal vs VPS.
-
-> Jangan pernah menaruh password, secret key, atau isi `.env` asli di GitHub, screenshot, chat, atau dokumen ini.
+Sistem monitoring dan pemeliharaan armada berbasis web untuk **PT. Justin Bintang Samudera Mandiri (JBSM)**. Aplikasi ini membantu pencatatan kondisi truk, pelaporan keluhan sopir, pengelolaan maintenance, laporan sparepart, dokumentasi, dan pemantauan performa armada oleh pimpinan.
 
 ---
 
-## 1. Ringkasan perbaikan yang sudah dilakukan
+## 1. Tentang Aplikasi
 
-### Backend
-- `DEBUG` default aman (`0`), `SECRET_KEY` wajib diisi dan minimal 50 karakter acak.
-- Security header: CSP, HSTS (opsional), `X-Frame-Options`, nosniff, referrer policy, COOP/CORP.
-- Login memakai cookie **HttpOnly** `jbsm_access` + CSRF cookie `jbsm_csrf`; token tidak lagi dikirim lewat URL atau disimpan di `localStorage`.
-- Logout sekarang memanggil server dan menaikkan `auth_version`, sehingga token lama langsung tidak berlaku.
-- Ganti password juga menaikkan `auth_version`, sehingga sesi lain logout otomatis.
-- Rate limit login disimpan di tabel PostgreSQL `login_attempts`, bukan cache per-proses.
-- Password baru minimal 10 karakter, harus ada huruf besar, huruf kecil, dan angka.
-- IDOR maintenance ditutup: sopir hanya bisa membuka maintenance milik truknya.
-- Pimpinan dibuat benar-benar read-only untuk status keluhan.
-- `/health` tidak lagi membocorkan error database.
-- `/diagnostics` tidak lagi membocorkan nama/host database.
-- Path traversal `frontend/` dan `source/` diperbaiki dengan pengecekan path relatif.
-- Upload memakai allowlist ekstensi + validasi isi file (magic bytes), bukan hanya blocklist.
-- File upload disimpan dengan nama acak dan nama asli dibersihkan.
-- Log keamanan ditulis ke `logs/jbsm.log` (rotating).
-- Dukungan Sentry opsional lewat `SENTRY_DSN`.
+JBSM Fleet Management digunakan untuk:
 
-### Frontend
-- Tidak ada lagi `jbsm-access-token` di `localStorage`.
-- URL file tidak lagi memakai `?access_token=`.
-- Request API memakai cookie sesi + header `X-CSRF-Token`.
-- Beberapa titik XSS pada `innerHTML` diperbaiki dengan escaping.
-- CDN Chart.js, ExcelJS, jsPDF, dan jsPDF-AutoTable memakai SRI.
-- Cache JS dinaikkan ke `?v=20261116-security`.
+- Mendata armada dan sopir.
+- Mencatat pemeriksaan kondisi truk sebelum beroperasi (P2H).
+- Menerima laporan keluhan dari sopir.
+- Mengelola proses maintenance dari keluhan sampai selesai.
+- Mencatat sparepart yang dibeli dan digunakan.
+- Membuat laporan maintenance, kerusakan, sparepart, dan armada.
+- Menampilkan ringkasan kondisi armada untuk pimpinan.
+- Menyimpan dokumentasi foto dan nota dalam satu tempat.
 
-### Database
-- Migration baru: `database/migrations/20261116_security_hardening.sql`
-  - menambah `users.auth_version`
-  - membuat tabel `login_attempts`
+Aplikasi memiliki tiga peran pengguna:
+
+| Peran | Fungsi utama |
+|---|---|
+| Admin | Mengelola data armada, sopir, keluhan, maintenance, laporan, dan pengaturan |
+| Sopir | Mengisi P2H, melaporkan keluhan, melihat truk, dan menyelesaikan maintenance |
+| Pimpinan | Melihat dashboard ringkasan, laporan, dan kondisi armada |
 
 ---
 
-## 2. Yang wajib Anda ubah manual
+## 2. Alur Sistem
 
-### 2.1 File `.env` (di root proyek)
+Alur utama aplikasi:
 
-Lokasi: `D:\laragon\www\jbsm_django\.env`
-
-| Baris | Key | Ganti menjadi | Keterangan |
-|---:|---|---|---|
-| 1 | `DB_NAME` | `jbsm_app` | Nama database. Harus ada di `DJANGO_ALLOWED_DB_NAMES`. |
-| 3 | `DB_PASSWORD` | password baru yang kuat | Jangan pakai password lama yang pernah tampil di chat/log. |
-| 6 | `DJANGO_SECRET_KEY` | hasil generate 64+ karakter | Lihat perintah di bawah. |
-| 7 | `DJANGO_DEBUG` | `1` untuk lokal, `0` untuk VPS | Jangan `1` di produksi. |
-| 8 | `DJANGO_ALLOWED_HOSTS` | `127.0.0.1,localhost` di lokal; `domainanda.com,IP_VPS` di VPS | Pisahkan dengan koma. |
-
-Tambahkan juga baris berikut di `.env` VPS:
-
-```env
-DJANGO_CSRF_TRUSTED_ORIGINS=https://domainanda.com
-DJANGO_SECURE_SSL_REDIRECT=1
-# Aktifkan HSTS setelah HTTPS stabil. Jangan langsung preload.
-DJANGO_SECURE_HSTS_SECONDS=0
-DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS=0
-DJANGO_SECURE_HSTS_PRELOAD=0
-DJANGO_BEHIND_PROXY=1
-DJANGO_COOKIE_SECURE=1
-DB_SSLMODE=prefer
-SENTRY_DSN=
+```text
+Admin mendata armada dan sopir
+        |
+        v
+Sopir mengisi P2H sebelum bertugas
+        |
+        v
+Sopir melaporkan keluhan kerusakan
+        |
+        v
+Admin memeriksa keluhan
+        |
+        v
+Admin membuat maintenance
+        |
+        v
+Sopir / teknisi mengerjakan maintenance
+        |
+        v
+Sopir menyelesaikan maintenance + upload foto sesudah
+        |
+        v
+Status maintenance dan keluhan menjadi selesai
+        |
+        v
+Data masuk ke laporan, dokumentasi, dan prediksi biaya
+        |
+        v
+Pimpinan melihat dashboard dan laporan
 ```
 
-Untuk lokal HTTP, biarkan:
+### Alur maintenance
 
-```env
-DJANGO_SECURE_SSL_REDIRECT=0
-DJANGO_SECURE_HSTS_SECONDS=0
-DJANGO_BEHIND_PROXY=0
-DJANGO_COOKIE_SECURE=
+1. Sopir mengirim keluhan melalui menu **Laporkan Keluhan**.
+2. Admin membuka menu **Keluhan**, lalu memeriksa detail keluhan.
+3. Admin membuat maintenance dari keluhan tersebut.
+4. Admin mencatat sparepart yang dibeli, jumlah terpakai, harga aktual, supplier, dan nota.
+5. Sopir atau teknisi mengerjakan maintenance.
+6. Sopir menyelesaikan maintenance dan mengunggah foto kondisi setelah perbaikan.
+7. Status maintenance berubah menjadi **Selesai**, dan keluhan terkait ikut selesai.
+8. Data maintenance masuk ke laporan dan perhitungan prediksi biaya.
+
+### Alur prediksi biaya
+
+Prediksi biaya maintenance dihitung dari **riwayat biaya maintenance internal**. Data yang diimpor dari laporan mitra hanya masuk ke Laporan Sparepart dan tidak dipakai untuk prediksi.
+
+Prediksi membutuhkan riwayat biaya minimal 3 bulan per unit. Akurasi baru dapat diuji setelah tersedia minimal 6 bulan data.
+
+---
+
+## 3. Fitur per Peran
+
+### Admin
+
+- **Dashboard**: ringkasan jumlah armada, kondisi, maintenance, keluhan, dan perkiraan biaya.
+- **Data Armada**: tambah, edit, hapus, import, dan melihat detail truk.
+- **Data Sopir**: tambah, edit, hapus, dan menghubungkan sopir dengan truk.
+- **Keluhan**: melihat keluhan masuk, detail, foto, dan mengubah status.
+- **Maintenance**: membuat maintenance, mencatat sparepart, biaya, nota, dan status.
+- **Prediksi**: melihat perkiraan biaya maintenance per unit.
+- **Laporan**: laporan maintenance, kerusakan, sparepart, dan armada; import CSV mitra; export Excel/PDF; print.
+- **Dokumentasi**: melihat arsip foto dan dokumen.
+- **Pengaturan**: mengelola akun, kontak darurat, dan pengaturan aplikasi.
+
+### Sopir
+
+- **Dashboard**: melihat truk yang ditugaskan dan status P2H hari ini.
+- **Truk Saya**: melihat detail truk dan riwayat.
+- **P2H**: mengisi pemeriksaan kondisi truk sebelum beroperasi.
+- **Laporkan Keluhan**: mengirim keluhan beserta foto/video.
+- **Riwayat**: melihat riwayat keluhan, maintenance, dan log KM.
+- **Maintenance**: menyelesaikan maintenance dan mengunggah foto sesudah.
+
+### Pimpinan
+
+- **Dashboard Pimpinan**: fleet availability, total maintenance, biaya maintenance, perkiraan biaya bulan depan, sparepart paling sering diganti, truk paling sering diperbaiki, tren maintenance, dan truk yang perlu perhatian.
+- **Data Armada**: melihat daftar armada.
+- **Maintenance**: melihat riwayat maintenance.
+- **Prediksi**: melihat perkiraan biaya.
+- **Laporan**: melihat dan mengekspor laporan.
+- **Dokumentasi**: melihat arsip dokumentasi.
+
+Pimpinan bersifat **read-only** dan tidak dapat mengubah data.
+
+---
+
+## 4. Teknologi yang Digunakan
+
+- **Backend**: Django 5.2
+- **Database**: PostgreSQL
+- **Frontend**: HTML, CSS, JavaScript
+- **Chart**: Chart.js
+- **Autentikasi**: cookie HttpOnly + CSRF token
+- **Password**: hashing Django (PBKDF2) dan dukungan bcrypt untuk akun lama
+- **Deployment**: Gunicorn + Nginx (opsional untuk VPS)
+
+---
+
+## 5. Struktur Proyek
+
+```text
+jbsm_django/
+├── fleet_api/              # logika backend, API, dan prediksi
+├── frontend/               # CSS, JavaScript, dan aset frontend
+├── jbsm_project/           # konfigurasi Django
+├── templates/              # halaman HTML Django
+├── database/               # skema dan migration PostgreSQL
+├── tools/                  # utilitas admin
+├── source/                 # gambar/aset
+├── manage.py
+├── requirements.txt
+├── .env.example
+└── README.md
 ```
 
-`DJANGO_COOKIE_SECURE=` kosong berarti mengikuti `DEBUG` (lokal `0`/false, produksi `1`/true).
+---
 
-Generate secret key baru:
+## 6. Cara Menjalankan Aplikasi
+
+### Prasyarat
+
+- Python 3.10 atau lebih baru
+- PostgreSQL
+- Git
+- PowerShell / terminal
+
+### 6.1 Clone repository
+
+```powershell
+git clone https://github.com/Fioh06/JBSM-Fleet-Management.git
+cd JBSM-Fleet-Management
+```
+
+### 6.2 Buat virtual environment
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+### 6.3 Install dependency
+
+```powershell
+pip install -r requirements.txt
+```
+
+### 6.4 Buat file `.env`
+
+Copy `.env.example` menjadi `.env`:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Isi `.env`:
+
+```env
+DB_NAME=jbsm_app
+DB_USER=postgres
+DB_PASSWORD=password_database_anda
+DB_HOST=127.0.0.1
+DB_PORT=5432
+
+DJANGO_SECRET_KEY=hasil_generate_secret
+DJANGO_DEBUG=1
+DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
+```
+
+Generate `DJANGO_SECRET_KEY`:
 
 ```powershell
 python -c "import secrets; print(secrets.token_urlsafe(64))"
 ```
 
-Copy hasilnya ke `.env` baris `DJANGO_SECRET_KEY=...`.
+> `.env` tidak disertakan di GitHub karena berisi password dan secret. Setiap komputer/VPS harus membuat `.env` sendiri.
 
-> Catatan: pada proses hardening ini `DJANGO_SECRET_KEY` lokal sudah dirotasi. Semua sesi login lama otomatis tidak berlaku; login ulang setelah server dijalankan.
+### 6.5 Siapkan database
 
-### 2.2 File `jbsm_project/settings.py`
-
-**File ini tetap di-push ke GitHub.** Tidak ada secret asli di dalamnya; semua dibaca dari `.env`.
-
-| Baris | Bagian | Yang dilakukan |
-|---:|---|---|
-| 28 | `SECRET_KEY = os.getenv(...)` | Jangan hardcode secret di sini. Isi nilainya di `.env`. |
-| 35 | `DEBUG = env_bool(...)` | Tidak perlu diubah; nilainya dari `.env`. |
-| 36 | `ALLOWED_HOSTS` | Tidak perlu diubah; nilainya dari `.env`. |
-| 67 | `DB_NAME` | Tidak perlu diubah; nilainya dari `.env`. |
-| 84 | `PASSWORD` | Tidak perlu diubah; nilainya dari `.env`. |
-| 109-125 | Security/HTTPS/cookie | Tidak perlu diubah; atur lewat `.env`. |
-| 135 | `LOGGING` | Log ke `logs/jbsm.log`. |
-| 159 | `SENTRY_DSN` | Opsional; isi di `.env` jika memakai Sentry. |
-
-Jika Anda mengubah secret langsung di `settings.py`, secret itu akan ikut ke GitHub. **Jangan.**
-
-### 2.3 Password database
-
-Ganti password user PostgreSQL, lalu sesuaikan `.env` baris 3.
-
-Contoh di PostgreSQL:
-
-```sql
-ALTER USER postgres WITH PASSWORD 'PASSWORD_BARU_YANG_KUAT';
-```
-
-Untuk produksi, jangan memakai user `postgres`. Buat user khusus:
+Buat database:
 
 ```sql
 CREATE DATABASE jbsm_app;
-CREATE USER jbsm_app_user WITH PASSWORD 'PASSWORD_BARU_YANG_KUAT';
-GRANT CONNECT ON DATABASE jbsm_app TO jbsm_app_user;
-\c jbsm_app
-GRANT USAGE, CREATE ON SCHEMA public TO jbsm_app_user;
-GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO jbsm_app_user;
-GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO jbsm_app_user;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO jbsm_app_user;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO jbsm_app_user;
 ```
 
-Lalu di `.env` VPS:
-
-```env
-DB_USER=jbsm_app_user
-DB_PASSWORD=PASSWORD_BARU_YANG_KUAT
-```
-
-### 2.4 Password akun aplikasi
-
-Ganti password akun admin/pimpinan/sopir yang masih default atau pernah bocor.
-
-Lewat aplikasi: menu **Pengaturan → Akun**, atau lewat tool:
-
-```powershell
-python tools/reset_password.py --username admin@jbsm --password "GANTI_PASSWORD_ANDA_123"
-```
-
-Aturan password baru: minimal 10 karakter, ada huruf besar, huruf kecil, dan angka.
-
-### 2.5 Jalankan migration keamanan
-
-Untuk database yang sudah ada:
-
-```powershell
-psql -U postgres -d jbsm_app -f database/migrations/20261116_security_hardening.sql
-```
-
-Atau lewat Django shell:
-
-```powershell
-python manage.py shell -c "from django.db import connection; from pathlib import Path; sql=Path('database/migrations/20261116_security_hardening.sql').read_text(encoding='utf-8'); cur=connection.cursor(); [cur.execute(s.strip()) for s in sql.split(';') if s.strip()]; connection.commit(); print('ok')"
-```
-
----
-
-## 3. `.env` tidak boleh di-push. Harus dipindah ke mana?
-
-**Tetap paling aman di root proyek**, satu folder dengan `manage.py`:
-
-```text
-jbsm_django/
-  manage.py
-  .env              <-- jangan di-commit
-  .env.example      <-- aman di-commit
-  jbsm_project/
-  fleet_api/
-```
-
-`settings.py` membaca `BASE_DIR / ".env"` secara default. Jadi kalau `.env` dipindah ke folder lain, **tidak otomatis terbaca**.
-
-Kalau memang ingin memindahkan, set `JBSM_ENV_FILE`:
-
-```env
-JBSM_ENV_FILE=D:\laragon\www\jbsm_django\.env
-```
-
-atau path relatif terhadap root proyek:
-
-```env
-JBSM_ENV_FILE=config/.env
-```
-
-Jangan menaruh `.env` di folder yang bisa diakses publik seperti `frontend/`, `source/`, `uploads/`, atau `staticfiles/`.
-
-### Apakah `.env` lokal dipakai di VPS?
-
-Tidak. Lokal dan VPS punya `.env` masing-masing:
-
-- Lokal: `D:\laragon\www\jbsm_django\.env`
-- VPS: `/var/www/jbsm_django/.env`
-
-Database lokal juga **tidak otomatis** dipakai di VPS. Di VPS Anda membuat database PostgreSQL baru (atau menghubungkan ke database remote). Kalau ingin data lokal pindah ke VPS, lakukan dump/restore:
-
-```powershell
-# di lokal
-pg_dump -U postgres -d jbsm_app -Fc -f jbsm_app.dump
-```
-
-```bash
-# copy ke VPS, lalu
-pg_restore -U jbsm_app_user -d jbsm_app --clean --if-exists jbsm_app.dump
-```
-
-Aplikasi ini **tidak memakai API key pihak ketiga**. Yang perlu dibuat di VPS adalah:
-- password database VPS,
-- `DJANGO_SECRET_KEY` VPS,
-- password akun aplikasi,
-- domain/HTTPS.
-
-Kalau nanti menambah layanan eksternal (misalnya email, WhatsApp, maps), buat API key terpisah di VPS. Jangan memakai key lokal.
-
----
-
-## 4. Apakah `settings.py` di-push ke GitHub?
-
-**Ya.** `settings.py` adalah kode aplikasi dan harus ikut repo. Yang tidak boleh ikut adalah `.env`.
-
-Prinsipnya:
-
-```text
-settings.py  -> dibaca GitHub, berisi os.getenv(...)
-.env         -> tidak dibaca GitHub, berisi nilai secret asli
-```
-
-Jadi `SECRET_KEY` **tidak ditulis di `settings.py`**. Nilainya ada di `.env`:
-
-```python
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "").strip()
-```
-
----
-
-## 5. Langkah lokal (sebelum push)
-
-1. Pastikan `.env` lokal sudah benar.
-2. Install dependency:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-```
-
-3. Jalankan pengecekan:
-
-```powershell
-.\.venv\Scripts\python.exe manage.py check
-```
-
-4. Siapkan database dan migration:
+Jalankan skema:
 
 ```powershell
 psql -U postgres -d jbsm_app -f database/postgresql/schema.sql
 psql -U postgres -d jbsm_app -f database/postgresql/seed.sql
 psql -U postgres -d jbsm_app -f database/migrations/20261116_security_hardening.sql
-psql -U postgres -d jbsm_app -f database/django-extra-schema.sql
 ```
 
-5. Buat admin jika belum ada:
+Tabel P2H, partner sparepart, dan tabel tambahan lain dibuat otomatis oleh aplikasi saat pertama kali digunakan.
+
+### 6.6 Buat akun admin pertama
 
 ```powershell
 python tools/create_admin.py --username admin@jbsm --name "Admin JBSM" --password "GANTI_PASSWORD_ANDA_123"
 ```
 
-6. Jalankan server:
+Ganti password contoh dengan password kuat sendiri.
+
+### 6.7 Jalankan server
 
 ```powershell
-.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8765
+python manage.py check
+python manage.py runserver
 ```
 
-7. Uji:
-- login/logout admin, pimpinan, sopir;
-- buka detail maintenance sebagai sopir lain (harus 403);
-- pimpinan tidak bisa ubah status keluhan;
-- upload file `.html` atau file `.png` palsu (harus ditolak);
-- DevTools → Application → Cookies: `jbsm_access` harus **HttpOnly**;
-- URL file tidak boleh mengandung `access_token`.
+Buka:
+
+```text
+http://127.0.0.1:8000
+```
 
 ---
 
-## 6. Push ke GitHub
+## 7. Tutorial Penggunaan Singkat
 
-Di folder proyek:
+### 7.1 Login
 
-```powershell
-git init
-git add .
-git status
-```
+1. Buka aplikasi.
+2. Masukkan username dan password.
+3. Klik **Masuk**.
+4. Sistem akan menampilkan menu sesuai peran.
 
-**Sebelum commit, pastikan `.env` tidak muncul di `git status`.** `.gitignore` sudah mengabaikan `.env`, `.venv/`, `uploads/`, `staticfiles/`, `logs/`, dan `*.log`.
+### 7.2 Admin: menyiapkan data awal
 
-Jika `.env` terlanjur masuk:
+1. Buka **Data Armada**.
+2. Klik **+ Tambah Armada**.
+3. Isi nomor unit, nomor polisi, tipe, kapasitas, tahun, dan KM.
+4. Simpan.
+5. Buka **Data Sopir**.
+6. Tambahkan sopir dan hubungkan dengan truk.
+7. Buat akun sopir/pimpinan melalui **Pengaturan → Akun**.
 
-```powershell
-git rm --cached .env
-```
+### 7.3 Sopir: mengisi P2H
 
-Jika `.env` sudah pernah ter-push ke GitHub, hapus dari history (misalnya dengan `git filter-repo` atau BFG), lalu **rotate semua secret** karena sudah dianggap bocor.
+1. Login sebagai sopir.
+2. Buka **Truk Saya** atau menu P2H.
+3. Periksa kondisi ban, rem, lampu, klakson, oli, coolant, kebocoran, dan kabin.
+4. Isi catatan jika ada temuan.
+5. Simpan P2H.
 
-Commit dan push:
+### 7.4 Sopir: melaporkan keluhan
 
-```powershell
-git add .
-git commit -m "Security hardening and deployment docs"
-git branch -M main
-git remote add origin https://github.com/USERNAME/NAMA_REPO.git
-git push -u origin main
-```
+1. Buka **Laporkan Keluhan**.
+2. Isi KM, judul keluhan, deskripsi, tingkat kondisi, dan lokasi.
+3. Lanjut ke langkah foto.
+4. Upload foto/video kerusakan jika ada.
+5. Periksa ringkasan.
+6. Klik **Kirim Keluhan**.
 
-Gunakan repo **private** minimal sampai aplikasi stabil.
+### 7.5 Admin: menangani keluhan
+
+1. Buka **Keluhan**.
+2. Pilih keluhan yang masuk.
+3. Periksa detail dan foto.
+4. Buat maintenance dari keluhan tersebut.
+5. Isi jenis maintenance, pelaksana, kerusakan, tindakan, sparepart, dan nota.
+6. Simpan maintenance.
+
+### 7.6 Sopir: menyelesaikan maintenance
+
+1. Buka menu maintenance yang ditugaskan.
+2. Upload foto kondisi setelah perbaikan.
+3. Isi hasil perbaikan.
+4. Klik **Kirim & Selesaikan**.
+5. Status maintenance dan keluhan terkait menjadi selesai.
+
+### 7.7 Admin: laporan dan import sparepart
+
+1. Buka **Laporan**.
+2. Pilih jenis laporan:
+   - Laporan Maintenance
+   - Laporan Kerusakan
+   - Laporan Sparepart & Pengadaan
+   - Laporan Armada
+3. Atur tanggal, status, dan cakupan unit.
+4. Klik **Terapkan**.
+5. Gunakan **Export Excel**, **Export PDF**, atau **Print**.
+6. Untuk data mitra, klik **Unduh Template CSV**, isi sesuai format, lalu **Import Data**.
+
+### 7.8 Pimpinan: melihat dashboard
+
+1. Login sebagai pimpinan.
+2. Buka **Dashboard**.
+3. Pilih periode: 6 bulan, 3 bulan, bulan ini, atau semua data.
+4. Lihat KPI, grafik sparepart, truk paling sering diperbaiki, tren maintenance, dan biaya per truk.
+5. Buka **Laporan** untuk melihat detail.
 
 ---
 
-## 7. Deploy ke VPS
+## 8. Format Import CSV Laporan Mitra
 
-Contoh Ubuntu/Debian + PostgreSQL + Gunicorn + Nginx.
+Template dapat diunduh dari halaman **Laporan → Unduh Template CSV**.
 
-### 7.1 Paket dasar
+Kolom:
 
-```bash
-sudo apt update
-sudo apt install -y python3 python3-venv python3-pip postgresql nginx certbot python3-certbot-nginx git
+```text
+Tanggal, Nomor Unit, Nama Sopir, Nomor Polisi, Jenis Mobil, Kapasitas,
+Nama Barang, Jumlah, Satuan, Harga Satuan, Supplier, Keterangan
 ```
 
-### 7.2 User aplikasi dan folder
+Contoh:
 
-```bash
-sudo adduser --system --group --home /var/www/jbsm_django jbsm
-sudo mkdir -p /var/www/jbsm_django
-sudo chown -R jbsm:jbsm /var/www/jbsm_django
+```csv
+Tanggal,Nomor Unit,Nama Sopir,Nomor Polisi,Jenis Mobil,Kapasitas,Nama Barang,Jumlah,Satuan,Harga Satuan,Supplier,Keterangan
+2026-01-15,TRUK-001,Budi Santoso,KT 1234 AB,Truck Tangki 5000,5000,Filter Oli,2,pcs,125000,Toko A,Bukti pembelian sparepart
 ```
 
-Clone repo:
+Catatan:
 
-```bash
-sudo -u jbsm git clone https://github.com/USERNAME/NAMA_REPO.git /var/www/jbsm_django
-cd /var/www/jbsm_django
-```
+- File harus **CSV UTF-8**.
+- Baris identik akan dilewati saat import ulang.
+- Data mitra hanya masuk ke Laporan Sparepart, bukan prediksi biaya.
 
-### 7.3 Virtualenv dan dependency
+---
 
-```bash
-sudo -u jbsm python3 -m venv .venv
-sudo -u jbsm .venv/bin/pip install --upgrade pip
-sudo -u jbsm .venv/bin/pip install -r requirements.txt
-```
+## 9. Keamanan
 
-### 7.4 Database VPS
+- Password disimpan dalam bentuk hash, bukan teks biasa.
+- Login memakai cookie HttpOnly dan CSRF token.
+- Setiap peran memiliki hak akses berbeda.
+- Upload file divalidasi berdasarkan ekstensi dan isi file.
+- `.env`, `uploads/`, dan `logs/` tidak disertakan di repository.
+- Login dibatasi setelah beberapa percobaan gagal.
 
-```bash
-sudo -u postgres psql
-```
+Untuk deployment produksi, gunakan HTTPS, `DEBUG=0`, password database yang kuat, dan `DJANGO_SECRET_KEY` baru.
 
-Jalankan SQL pembuatan database/user dari bagian 2.3, lalu:
+---
 
-```bash
-sudo -u postgres psql -d jbsm_app -f database/postgresql/schema.sql
-sudo -u postgres psql -d jbsm_app -f database/postgresql/seed.sql
-sudo -u postgres psql -d jbsm_app -f database/migrations/20261116_security_hardening.sql
-sudo -u postgres psql -d jbsm_app -f database/django-extra-schema.sql
-```
+## 10. Troubleshooting
 
-Buat admin:
+### `DJANGO_SECRET_KEY wajib diisi`
 
-```bash
-sudo -u jbsm .venv/bin/python tools/create_admin.py --username admin@jbsm --name "Admin JBSM" --password "GANTI_PASSWORD_ANDA_123"
-```
-
-### 7.5 `.env` VPS
-
-```bash
-sudo -u jbsm nano /var/www/jbsm_django/.env
-sudo chmod 600 /var/www/jbsm_django/.env
-```
-
-Isi minimal:
+Isi `.env`:
 
 ```env
-DB_NAME=jbsm_app
-DB_USER=jbsm_app_user
-DB_PASSWORD=PASSWORD_DATABASE_VPS
-DB_HOST=127.0.0.1
-DB_PORT=5432
-DB_SSLMODE=prefer
-
-DJANGO_SECRET_KEY=HASIL_GENERATE_64_KARAKTER
-DJANGO_DEBUG=0
-DJANGO_ALLOWED_HOSTS=domainanda.com,IP_VPS
-DJANGO_CSRF_TRUSTED_ORIGINS=https://domainanda.com
-DJANGO_SECURE_SSL_REDIRECT=1
-# Aktifkan HSTS setelah HTTPS stabil. Jangan langsung preload.
-DJANGO_SECURE_HSTS_SECONDS=0
-DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS=0
-DJANGO_SECURE_HSTS_PRELOAD=0
-DJANGO_BEHIND_PROXY=1
-DJANGO_COOKIE_SECURE=1
+DJANGO_SECRET_KEY=hasil_generate_secret
 ```
 
-### 7.6 Gunicorn
+Generate dengan:
 
-Buat `/etc/systemd/system/jbsm.service`:
-
-```ini
-[Unit]
-Description=JBSM Fleet Django
-After=network.target
-
-[Service]
-User=jbsm
-Group=www-data
-WorkingDirectory=/var/www/jbsm_django
-EnvironmentFile=/var/www/jbsm_django/.env
-RuntimeDirectory=jbsm
-ExecStart=/var/www/jbsm_django/.venv/bin/gunicorn \
-  --workers 3 \
-  --bind unix:/run/jbsm/jbsm.sock \
-  jbsm_project.wsgi:application
-Restart=always
-RestartSec=5
-
-[Install]
-WantedBy=multi-user.target
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(64))"
 ```
 
-Aktifkan:
+### Gagal koneksi database
 
-```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now jbsm
-sudo systemctl status jbsm
+Periksa:
+
+- PostgreSQL sudah berjalan.
+- `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, dan `DB_PORT` di `.env` benar.
+- Database `jbsm_app` sudah dibuat.
+
+### Tabel `login_attempts` atau `auth_version` tidak ada
+
+Jalankan:
+
+```powershell
+psql -U postgres -d jbsm_app -f database/migrations/20261116_security_hardening.sql
 ```
 
-### 7.7 Nginx + HTTPS
+### Halaman tidak muncul setelah login
 
-Buat `/etc/nginx/sites-available/jbsm`:
-
-```nginx
-server {
-    listen 80;
-    server_name domainanda.com;
-
-    client_max_body_size 55M;
-
-    location /static/ {
-        alias /var/www/jbsm_django/staticfiles/;
-        expires 7d;
-        add_header Cache-Control "public";
-    }
-
-    location / {
-        proxy_pass http://unix:/run/jbsm/jbsm.sock;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-```
-
-Aktifkan dan pasang HTTPS:
-
-```bash
-sudo ln -s /etc/nginx/sites-available/jbsm /etc/nginx/sites-enabled/jbsm
-sudo nginx -t
-sudo systemctl reload nginx
-sudo certbot --nginx -d domainanda.com
-```
-
-Setelah HTTPS aktif, pastikan `.env` berisi `DJANGO_SECURE_SSL_REDIRECT=1`, lalu restart:
-
-```bash
-sudo systemctl restart jbsm
-```
-
-### 7.8 Static files dan pengecekan
-
-```bash
-sudo -u jbsm .venv/bin/python manage.py collectstatic --noinput
-sudo -u jbsm .venv/bin/python manage.py check --deploy
-sudo systemctl restart jbsm
-```
-
-`check --deploy` akan memberi warning jika masih ada setting produksi yang kurang. Jangan abaikan warning HSTS/HTTPS/secret.
+- Pastikan server berjalan.
+- Buka `http://127.0.0.1:8000`, bukan `file://`.
+- Cek console browser untuk error JavaScript.
 
 ---
 
-## 8. Checklist setelah deploy
+## 11. Catatan untuk Penguji
 
-- [ ] `https://domainanda.com/api/v1/health` → `{"status":"ok","database":"ok"}`.
-- [ ] Login berhasil dan cookie `jbsm_access` **HttpOnly**.
-- [ ] Logout lalu `/api/v1/auth/me` mengembalikan 401.
-- [ ] Tidak ada token di URL atau `localStorage`.
-- [ ] Pimpinan tidak bisa mengubah status keluhan.
-- [ ] Sopir tidak bisa membuka maintenance truk lain.
-- [ ] Upload `.html`, `.svg`, `.js`, atau file palsu ditolak.
-- [ ] `logs/jbsm.log` terisi dan permission aman.
-- [ ] Backup database terjadwal.
-- [ ] `DEBUG=0`, `SECRET_KEY` baru, password database baru.
-- [ ] `manage.py check --deploy` sudah dijalankan.
+- Gunakan akun admin untuk menyiapkan data awal.
+- Gunakan akun sopir untuk mencoba P2H dan pelaporan keluhan.
+- Gunakan akun pimpinan untuk melihat dashboard dan laporan.
+- Data contoh tidak disertakan. Database awal hanya berisi kategori kerusakan.
+- Untuk melihat prediksi, diperlukan riwayat maintenance minimal 3 bulan per unit.
+- Import CSV mitra tidak memengaruhi prediksi biaya.
 
 ---
 
-## 9. Troubleshooting
+## 12. Repository
 
-### Login berhasil tetapi langsung kembali ke halaman login
-Biasanya cookie `Secure` dikirim di HTTP. Di lokal HTTP set `DJANGO_COOKIE_SECURE=0` atau kosongkan; di VPS gunakan HTTPS dan `DJANGO_COOKIE_SECURE=1`.
+```text
+https://github.com/Fioh06/JBSM-Fleet-Management
+```
 
-### 403 “validasi keamanan (CSRF) gagal”
-- Pastikan browser menerima cookie `jbsm_csrf`.
-- Pastikan request berasal dari origin yang sama.
-- Hapus cookie lama, lalu login ulang.
-- Jangan membuka frontend dari `file://`; gunakan `http://127.0.0.1:8765`.
-
-### `ImproperlyConfigured: DJANGO_SECRET_KEY wajib diisi`
-Isi `.env` baris `DJANGO_SECRET_KEY` dengan hasil generate. Jangan pakai placeholder `.env.example`.
-
-### `column "auth_version" does not exist`
-Jalankan `database/migrations/20261116_security_hardening.sql`.
-
-### `relation "login_attempts" does not exist`
-Jalankan migration yang sama.
-
-### File upload valid ditolak
-Pastikan ekstensi dan isi file cocok. Yang diizinkan: JPG/JPEG, PNG, GIF, WEBP, PDF, DOC/DOCX, XLS/XLSX, PPT/PPTX, MP4/M4V/MOV, WEBM, TXT, CSV.
-
-### Chart/export tidak muncul
-Cek console browser. CSP mengizinkan `cdnjs.cloudflare.com`, dan script CDN memakai SRI. Jika CDN diblokir jaringan, host file tersebut sendiri atau sesuaikan CSP.
-
----
-
-## 10. File penting yang berubah
-
-- `jbsm_project/settings.py`
-- `jbsm_project/middleware.py`
-- `jbsm_project/urls.py`
-- `fleet_api/views.py`
-- `frontend/js/api.js`
-- `frontend/js/crud.js`
-- `frontend/js/details.js`
-- `frontend/js/reports.js`
-- `templates/index.html`
-- `.env.example`
-- `.gitignore`
-- `requirements.txt`
-- `database/postgresql/schema.sql`
-- `database/migrations/20261116_security_hardening.sql`
-- `tools/create_admin.py`
-- `tools/reset_password.py`
-- `README.md`
+Repository bersifat private. Jika diperlukan untuk penilaian, undang penguji sebagai collaborator atau sesuaikan visibilitas repository.

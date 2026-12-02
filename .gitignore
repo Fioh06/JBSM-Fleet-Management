@@ -45,6 +45,7 @@ logs/
 Thumbs.db
 
 # Internal working documents (keep local, not for repository)
+README1.md
 LAPORAN_QA_NEW_USER.md
 TUTORIAL_PUSH_GITHUB_AMAN.md
 UJI-REGRESI.md
